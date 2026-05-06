@@ -1,0 +1,84 @@
+name: livora
+description: Livora — Design Your Space. AR-powered interior design app.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # ── State Management ─────────────────────────────────────────────────────
+  flutter_bloc: ^8.1.3
+  bloc: ^8.1.2
+  equatable: ^2.0.5
+
+  # ── Navigation ───────────────────────────────────────────────────────────
+  go_router: ^13.2.0
+
+  # ── Firebase ─────────────────────────────────────────────────────────────
+  firebase_core: ^2.27.0
+  firebase_auth: ^4.17.0
+  cloud_firestore: ^4.15.0
+  google_sign_in: ^6.2.1
+
+  # ── Camera ───────────────────────────────────────────────────────────────
+  camera: ^0.10.5
+
+  # ── DI ───────────────────────────────────────────────────────────────────
+  get_it: ^7.6.4
+  injectable: ^2.3.2
+
+  # ── Network / AI ─────────────────────────────────────────────────────────
+  dio: ^5.3.2
+  pretty_dio_logger: ^1.3.1
+
+  # ── Image ────────────────────────────────────────────────────────────────
+  image_picker: ^1.0.7
+  permission_handler: ^11.3.1
+
+  # ── File / Screenshot ────────────────────────────────────────────────────
+  path_provider: ^2.1.2
+  screenshot: ^3.0.0
+  share_plus: ^7.2.2
+
+  # ── Storage ──────────────────────────────────────────────────────────────
+  flutter_secure_storage: ^9.0.0
+  shared_preferences: ^2.2.2
+
+  # ── Deep links / Store redirect ───────────────────────────────────────────
+  url_launcher: ^6.2.5
+
+  # ── Functional ───────────────────────────────────────────────────────────
+  dartz: ^0.10.1
+
+  # ── Fonts ────────────────────────────────────────────────────────────────
+  google_fonts: ^6.1.0
+  supabase_flutter: ^2.12.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  injectable_generator: ^2.4.1
+  build_runner: ^2.4.6
+  flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - images/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "images/Livora.jpeg"
+  adaptive_icon_background: "#2A1A0E"
+  adaptive_icon_foreground: "images/Livora.jpeg"
+  min_sdk_android: 21
+  web:
+    generate: false
+  windows:
+    generate: false

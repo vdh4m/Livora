@@ -1,0 +1,100 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // HELPER FUNCTIONS
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /// Returns true if the request comes from a signed-in user.
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /// Returns true if the requesting user owns the document (uid match).
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    /// Returns true if the requesting user has the 'designer' role,
+    /// read from their own /users/{uid} document.
+    function isDesigner() {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'designer';
+    }
+
+    /// Validates that only the permitted fields are present in the write request.
+    function hasOnly(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // /users/{uid}
+    //   - Created at registration with: id, name, email, role, avatar_url,
+    //     created_at, updated_at
+    //   - Only the owning user may read or update their own profile.
+    //   - The document is created server-side at registration — no client create.
+    //   - No user may delete their own profile document directly.
+    // ─────────────────────────────────────────────────────────────────────────
+    match /users/{uid} {
+
+      allow read: if isOwner(uid);
+
+      // Allow user to create their own profile document only at registration
+      allow create: if isOwner(uid)
+        && request.resource.data.id == uid
+        && request.resource.data.email is string
+        && request.resource.data.name is string
+        && request.resource.data.role in ['user', 'regular', 'designer'];
+
+      // Allow user to update only mutable profile fields (avatar_url, name)
+      // Uses diff() so we only check the fields actually being changed
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'avatar_url', 'updated_at'])
+        && request.resource.data.role == resource.data.role; // role cannot be changed by client
+
+      // Disallow client-side deletes
+      allow delete: if false;
+
+      // ───────────────────────────────────────────────────────────────────────
+      // /users/{uid}/projects/{projectId}   ← Pro Designer workspaces
+      //   - Only the owning designer may read/write their own projects.
+      //   - The user must have role == 'designer' to create projects.
+      //   - Project ownerId must match uid.
+      // ───────────────────────────────────────────────────────────────────────
+      match /projects/{projectId} {
+
+        allow read: if isOwner(uid);
+
+        allow create: if isOwner(uid)
+          && isDesigner()
+          && hasOnly(['clientName', 'roomStyle', 'budget', 'spentBudget',
+                      'savedDesignConcepts', 'productIds', 'notes',
+                      'createdAt', 'ownerId'])
+          && request.resource.data.ownerId == uid
+          && request.resource.data.clientName is string
+          && request.resource.data.clientName.size() > 0
+          && request.resource.data.budget is number
+          && request.resource.data.budget >= 0;
+
+        allow update: if isOwner(uid)
+          && isDesigner()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['clientName', 'roomStyle', 'budget', 'spentBudget',
+                         'savedDesignConcepts', 'productIds', 'notes'])
+          && request.resource.data.ownerId == resource.data.ownerId; // ownerId immutable
+
+        allow delete: if isOwner(uid) && isDesigner();
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Deny everything else by default
+    // ─────────────────────────────────────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

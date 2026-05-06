@@ -1,0 +1,32 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "livora-fc676",
+          "appId": "1:795854337520:android:8f1ed83c290bbbdaee5935",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "livora-fc676",
+          "configurations": {
+            "android": "1:795854337520:android:8f1ed83c290bbbdaee5935",
+            "ios": "1:795854337520:ios:ce8edab23168a035ee5935",
+            "macos": "1:795854337520:ios:ce8edab23168a035ee5935",
+            "web": "1:795854337520:web:b56aa69463243e21ee5935",
+            "windows": "1:795854337520:web:d5fc3ce5735c30f0ee5935"
+          }
+        }
+      }
+    }
+  }
+}
